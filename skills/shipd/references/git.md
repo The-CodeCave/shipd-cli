@@ -2,7 +2,8 @@
 
 Git is optional for folder deployments. Only set up push/CI automation when
 requested. Read `shipd git connect --help --json` for the installed binding
-surface; read `shipd ci deploy --help --json` only for a CI-triggered deploy.
+surface; read `shipd ci deploy --help --json` only for an OIDC deploy through a binding;
+a named-token CI deploy is described at the end of this file.
 
 A binding needs positive repository installation, repository and owner IDs,
 branch, path filters, CI policy and action policy. Obtain these from the user's
@@ -29,24 +30,25 @@ plane's public host. A project member with deploy authority clicks Approve or
 Decline; no terminal code is needed. A pending resume returns the same action.
 Expired or invalid installation-0 requests require a fresh connection request.
 
-CI deployment uses the provider job's OIDC identity and a bound project. Do not
-put a personal project token into workflow YAML or claim a normal laptop can
-mint the CI job's identity. A pushed commit deploys its own Compose files; it
-does not deploy uncommitted changes in the user's local folder. Use the installed
-help to establish provider support instead of promising integrations from a roadmap.
+A Git binding's pushed deploy uses the provider job's OIDC identity and a bound
+project; a normal laptop cannot mint that identity. A pushed commit deploys its
+own Compose files, not uncommitted changes in the user's local folder. Use the
+installed help to establish provider support instead of promising integrations
+from a roadmap.
 
 **When a pushed deploy needs a human** (an unfilled bound secret slot, a safety
 review, an approval) it waits: `shipd deploys show <intent-id>` reports
 `awaiting_human` and lists every request with its state, and the `shipd/deploy`
-check run on the commit lists them too and links the dashboard's needs-attention page. The project owner
-acts there; you cannot, and `shipd confirmations` and `shipd operations resume`
+check run on the commit lists them too and links the dashboard page of the
+first open request. The project owner acts there; you cannot, and `shipd confirmations` and `shipd operations resume`
 do not apply to a pushed deploy. Tell the user what is open and where. Once
 every request is done the same deploy continues by itself and reuses its built
 images; do not push again to "retry" it. Requests stay open as long as the deploy
 waits: the binding's `on_action_required` wait time. A declined request, or one
 still open at that deadline, ends the deploy as failed, the running app
 unchanged, and only a new commit starts another. Before pushing a change that binds a new secret
-slot, say so, so the human can be ready to enter the value.
+slot without a recipe, say so, so the human can be ready to enter the value; a slot with a recipe
+is filled by the platform and waits for nobody.
 
 OIDC removes the need for a personal Shipd token in CI; the GitHub App installation
 is still required to fetch the source and report deployment results. There is no
@@ -54,3 +56,25 @@ OIDC-only installation-free binding in this implementation. `--ci-gate off` also
 permits webhook-triggered deployment without waiting for CI: a workflow's `needs`
 gate alone does not constrain that independent push path. Use a reviewed CI gate
 when every push must wait for tests.
+
+## Deploy from CI with a named token
+
+Without a binding, a CI job can run the ordinary CLI deploy. Each Shipd
+environment is its own project: the user creates one named token per
+environment with the **CI deploy** preset and stores it as that CI environment's
+secret `SHIPD_TOKEN`, never in workflow text, argv or `.shipd/project.json`.
+Set `SHIPD_CONTROL_PLANE_URL`, pin an exact CLI with `SHIPD_VERSION=X.Y.Z`, then
+run `shipd deploy --operation "$OP" --project <project-id> --wait 30m --json`.
+`--project` only asserts the token's own project (mismatch: `PROJECT_MISMATCH`).
+`$OP` must be `local-` plus 64 lowercase hex, one per run attempt, e.g.
+`OP="local-$(printf 'ci:%s:%s:%s:%s' "$GITHUB_REPOSITORY" "$DEPLOY_ENV" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" | sha256sum | cut -c1-64)"`;
+`ci-<run-id>` style ids are refused. `$OP` is only the retry id: resume and
+inspect with the `operation_id` the last JSON line returns. Resume (exit 4, or
+after an approval of an uploaded `shipd.remote-deploy/v1` result) needs the same
+token, so do it in a CI job, from a directory without `.shipd/project.json`
+(`operations resume` has no `--project`). An approval before upload (top-level
+`actions`) means re-running the deploy. Serialize jobs per environment; a
+project holds at most four unfinished deploys (`LOCAL_DEPLOY_CAPACITY`).
+Production approval belongs in the CI provider's protected environment (required
+reviewers). Skip `shipd validate` there: it stays offline and flags approved
+exceptions.

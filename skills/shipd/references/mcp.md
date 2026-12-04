@@ -21,13 +21,21 @@ Shipd tool. Shipd does not currently expose MCP documentation resources or promp
 do not call invented `resources/read` URIs as a disclosure mechanism.
 
 Local `validate`, `plan` and `apply` can report credential-scan false positives.
-Use `grounding.file` and `fingerprint` from a `LEAKED_CREDENTIAL` diagnostic for
+A `LEAKED_CREDENTIAL` warning does not block and needs no exception.
+Use `grounding.file` and `fingerprint` from a blocking `LEAKED_CREDENTIAL` diagnostic for
 an exact, user-agreed `compose.safety.yaml` exception; select safety exceptions
 from the skill's entry point for the workflow. `confirm_upload` only acknowledges
 an undeclared upload scope and does not bypass credential checks. `plan` opens
 the human review; if URL elicitation is unavailable, `-32042` returns
 `data.elicitations`. After approval before upload, call `plan`/`apply` again from
 the same folder. `operations_resume` requires an existing uploaded operation.
+
+A deploy that waits on several human actions elicits one URL: the result's
+`bundle.url`, with `bundle.bundle_id` as the elicitation ID (`-32042` lists that
+one entry). The tool result still names every action. `confirmations_status`
+takes the bundle ID as `confirmation_id` and reports each request's state.
+Calling `apply` again returns a fresh bundle URL with the same ID and code and
+retires the earlier one. Without `bundle`, each action is elicited by itself.
 
 ## Hosted MCP
 

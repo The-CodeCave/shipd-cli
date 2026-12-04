@@ -22,29 +22,45 @@ This extends an existing local `db` PostgreSQL service. `db.url` is its managed
 output; `stripe_key` is an external secret slot. Add only the dependencies the app
 uses. Do not read existing secret values to author these bindings.
 
-**What happens when a bound slot has no value.** A folder `deploy` does not
-apply. It returns `action_required` with one `secret_value` action per unfilled
-slot, each carrying a URL and a verification code, and creates nothing — so
-nothing is billed and nothing serves errors. Give the human the URL, wait for
-them to enter the value, then run the same `deploy` again; it proceeds once
-every bound slot is filled. A slot that is declared but not bound by any
-`x-secret-env` never blocks a deploy.
+**Values only the app needs to know.** For an encryption key, a session or JWT
+secret, an admin password or a signing key, never ask the human to run a command
+and paste its output. Give the entry a recipe; the slot stays declared
+`external: true`:
+
+```yaml
+    x-secret-env:
+      SESSION_SECRET: { slot: session_secret, generate: random_bytes, bytes: 32 }
+      ADMIN_PASSWORD: { slot: admin_password, generate: password }
+      ADMIN_HASH: { slot: admin_hash, derive: argon2id, from: admin_password }
+```
+
+`generate` takes `random_bytes`, `password`, `uuid_v4` or `ed25519_private_key`;
+`derive` takes `public_key`, `argon2id` or `sha256_hex` of a generated slot.
+`deploy` fills such a slot itself, once, asks nobody, and reports only its
+generation. A human who may deploy can retrieve a generated value once in the
+dashboard; you never see it.
+A filled slot is kept: a changed recipe warns `SECRET_RECIPE_DRIFT` and
+regenerates nothing. Third-party credentials stay plain slots a human fills.
+
+**What happens when a bound slot without a recipe has no value.** A folder
+`deploy` does not apply. It returns `action_required` with one `secret_value`
+action per such slot and creates nothing, so nothing is billed. Give the human
+the result's `bundle.url` and code (one page for all slots; a lone slot has its
+own URL), wait for the values, then run the same `deploy` again. A slot no
+`x-secret-env` binds never blocks a deploy.
 
 A Git-push deploy has no command to run again and prints no URL to you. It
 builds first, then waits (`awaiting_human`) on the same requests; see the Git
 reference for where the human acts and what happens next.
 
-You cannot read, set, or verify the value itself, and there is no command that
-takes one — the value goes from the human's browser to the platform and is
-injected into the container out of band. `deploy` will tell you whether a slot
-is filled, never what it holds. Rotating a value on the same page restarts the
-services that read it.
+You cannot read, set, or verify a value, and no command takes one: it goes from
+the human's browser, or from the platform's generator, into the container out of
+band. `deploy` tells you whether a slot is filled, never what it holds.
 
 **Removing a slot destroys its value.** Deleting a slot from the Compose file is
 a destructive plan step: it needs confirmation, and once applied the stored value
-is gone everywhere and cannot be recovered — a human must enter a new one to use
-that slot again. Do not remove a slot to "reset" it; rotate it on the action page
-instead.
+is gone everywhere and cannot be recovered. Never remove a slot to "reset" it: a
+regenerated key cannot read what the old one encrypted.
 
 **Schema migrations.** A managed PostgreSQL service also outputs
 `db.migration_url`, a URL for its migration role: it creates and owns the app's

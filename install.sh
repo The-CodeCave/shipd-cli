@@ -36,6 +36,12 @@ case "$system:$machine" in
   *) echo "unsupported platform: $system/$machine" >&2; exit 69 ;;
 esac
 
+# Targets the current releases do not build, and the last release that did.
+case "$target" in
+  aarch64-unknown-linux-musl) last_build=0.1.41 ;;
+  *) last_build= ;;
+esac
+
 archive="shipd-$target.tar.gz"
 if [ "$version" = latest ]; then
   download_base="https://github.com/$repository/releases/latest/download"
@@ -53,10 +59,23 @@ download() {
     --output "$shipd_download_destination" "$shipd_download_url"
 }
 
-download "$temporary_directory/$archive" "$download_base/$archive"
+# The checksum list first: it says whether this release has a build for this
+# platform at all, before a missing archive can surface as a bare HTTP 404.
 download "$temporary_directory/SHA256SUMS" "$download_base/SHA256SUMS"
 
 checksum_count=$(awk -v asset="$archive" '$2 == asset { count += 1 } END { print count + 0 }' "$temporary_directory/SHA256SUMS")
+if [ "$checksum_count" -eq 0 ]; then
+  if [ "$version" = latest ]; then
+    echo "The latest Shipd CLI release has no build for $target." >&2
+  else
+    echo "Shipd CLI v$version has no build for $target." >&2
+  fi
+  if [ -n "$last_build" ] && [ "$version" != "$last_build" ]; then
+    echo "Builds for this platform are paused; the last release with one is v$last_build." >&2
+    echo "Install it by running this installer again with SHIPD_VERSION=$last_build." >&2
+  fi
+  exit 69
+fi
 if [ "$checksum_count" -ne 1 ]; then
   echo "release checksum list does not contain exactly one entry for $archive" >&2
   exit 65
@@ -66,6 +85,7 @@ if ! printf '%s\n' "$expected_checksum" | grep -Eq '^[0-9a-f]{64}$'; then
   echo "release checksum for $archive is malformed" >&2
   exit 65
 fi
+download "$temporary_directory/$archive" "$download_base/$archive"
 if command -v sha256sum >/dev/null 2>&1; then
   actual_checksum=$(sha256sum "$temporary_directory/$archive" | awk '{print $1}')
 elif command -v shasum >/dev/null 2>&1; then

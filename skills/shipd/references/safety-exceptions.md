@@ -5,6 +5,30 @@ declared exception needs review. `SNAPSHOT_REFUSED` alone is not evidence of a
 false positive: known Shipd credentials also produce that refusal and cannot
 be excepted.
 
+## Tell a warning from a block first
+
+Only a `LEAKED_CREDENTIAL` diagnostic with `severity: error` blocks. One with
+`severity: warning` (`classification: warn` in the plan's safety findings) is a
+low-confidence finding: Shipd reports it and continues. Its `fix` names why,
+for example a test, fixture, example or documentation path, a plain URL, a
+label or file path, the name of an environment variable, prose, or a value
+marked as test or development data. A warning needs no exception, no approval
+and no retry. Read it once: if the value is a real credential after all, remove
+it and use Shipd's secret handoff; otherwise carry on. Never add a
+`compose.safety.yaml` entry for a warning.
+
+Compose files, `.env` deploy files and Dockerfiles stay strict wherever they
+live, including under `tests/`. Renaming or moving a file to turn a block into
+a warning is not a fix.
+
+A URL, path, label, variable name or pattern warns only under a name that says
+so (`…_URL`, `…_PATH`, `…_LABEL`, `…_ENV_VAR`, `…_REGEX`). The same value
+assigned to `API_TOKEN` or `PASSWORD` blocks: Shipd cannot tell it from a
+credential, so review it and use the exception workflow below. A local Compose
+`environment:` value warns when the same service binds that variable through
+`x-secret-env`; it blocks when a Compose file uses a YAML tag such as
+`!override` or `!reset`, because the binding may not survive the merge.
+
 ## Review the finding and declare only the exact exception
 
 1. Inspect the returned diagnostic: `grounding.file`, `grounding.line`,
@@ -59,6 +83,9 @@ validate or keep rewriting the entry to make that warning disappear.
 
 `SAFETY_EXCEPTION_APPLIED` records an applied approval;
 `SAFETY_EXCEPTION_STALE` means the entry no longer matches a current finding.
+`SAFETY_EXCEPTION_UNNEEDED` (a note) means the entry's finding is now
+low-confidence and no longer blocks: no review is requested for it, and the
+entry can be removed with the user's agreement.
 Review/remove stale entries instead of broadening them. Approval covers the
 exact finding, path and reason for the same project and initiating identity.
 Moving lines preserves it; editing an offending line, its path or reason needs

@@ -54,15 +54,42 @@ every connection, so plan warns when a live port switches. To switch off, deploy
 bare port before removing the server's support. Pods of the same project can forge
 the header; treat it as trusted only inside that boundary.
 
-## Build arguments
+## Raw UDP and media servers
 
-Shipd supports standard Compose `build.args` for Dockerfile `ARG` values:
+`x-udp: [7882]` publishes a declared `/udp` port. On the shared address its public
+number comes from a pool and differs from the container's. A server that tells
+clients its own address and port (WebRTC SFUs such as LiveKit, SIP/RTP) needs
+`x-inbound-ip: true`, a paid dedicated IP: every `x-tcp`/`x-udp` port is then served
+under its own number there. Plan shows the IP and its price. Write that IP into the
+server's config (LiveKit: `rtc.node_ip`, `use_external_ip: false`); STUN finds the
+outbound address, which differs. Each client keeps one proxy-side source address
+while it sends at least every two minutes; the server never sees the client's address.
+
+## Running as a user
+
+Compose `user:` takes numeric ids only: `user: "33:33"` (quoted `"<uid>:<gid>"`), or
+`"<uid>"` to keep the image's group. Names such as `www-data` are refused;
+`docker compose run --rm --entrypoint id web` prints the ids. A new persistent volume
+on Shipd is empty and owned by root, while Docker locally copies the image's ownership
+into it, so a non-root `user:` on a service with a persistent volume must name the
+group; Shipd then gives that group write access to the volume.
+
+A database or cache image such as `mysql:9` or `redis:8` with a named volume needs no
+`user:`: its entrypoint starts as root, takes ownership of the data directory and drops
+privileges itself. Not yet proven on a real cell: that `mysql:9` initializes a new volume
+holding `lost+found`; check the first deploy's logs.
+
+## Build arguments and target
+
+Shipd supports standard Compose `build.args` for Dockerfile `ARG` values and
+`build.target` for the stage of a multi-stage Dockerfile:
 
 ```yaml
 services:
   nimbus:
     build:
       context: .
+      target: runtime
       args:
         APP_MODE: production
         PUBLIC_API_URL: ${PUBLIC_API_URL:-https://api.example.com}
@@ -74,7 +101,15 @@ Compose defaults; a remote build does not inherit your terminal's environment.
 An explicit empty string overrides the Dockerfile default. An argument with no
 resolved value is omitted, preserving the Dockerfile default. Changed arguments
 produce a different image identity. These are ordinary build configuration;
-secret-slot bindings remain runtime-only.
+secret-slot bindings remain runtime-only. `target` names a stage declared as
+`FROM <image> AS <name>`; without it the final stage is built. A different
+target is a different image identity, and a stage the Dockerfile does not
+declare fails the build with BuildKit's own message.
+
+## Stopping
+
+`stop_grace_period` works up to `120s`. `stop_signal` is refused: Shipd sends the
+image's `STOPSIGNAL`; set `STOPSIGNAL <sig>` in the Dockerfile.
 
 ## Capability checks
 

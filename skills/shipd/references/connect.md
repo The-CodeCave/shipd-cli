@@ -8,14 +8,14 @@ Check `shipd --version --json`. Installing this skill installs instructions only
 not the executable. If the CLI is missing, install it for the current system and
 continue the user's task. Remote plan/deploy needs no local Docker or compiler.
 
-With existing Homebrew on macOS (Apple Silicon/Intel) or Linux:
+With existing Homebrew on macOS (Apple Silicon/Intel) or x86-64 Linux:
 
 ```sh
 brew install The-CodeCave/tap/shipd
 ```
 
 Without Homebrew, use the official checksum-verifying installer on macOS or
-Linux (x86-64/ARM64). It installs to `~/.local/bin` without `sudo`; export PATH
+x86-64 Linux. It installs to `~/.local/bin` without `sudo`; export PATH
 in the calling shell so the next command can find it:
 
 ```sh
@@ -32,6 +32,10 @@ The Windows installer adds `%LOCALAPPDATA%\Shipd\bin` to the current and user
 PATH. `SHIPD_INSTALL_DIR` overrides the installer destination with an absolute
 path; `SHIPD_VERSION=X.Y.Z` pins a version instead of `latest`. Set these in the
 installer's environment if needed. Confirm success with `shipd --version --json`.
+
+ARM64 Linux and x86-64 Windows builds are paused. There the installer stops and
+names the last release that has one; rerun it with `SHIPD_VERSION` set to that
+version, and tell the user the CLI is older than the current release.
 If a later tool shell has a stale PATH, use the installed executable's full path
 or repeat the PATH setup there. Do not reinstall just to fix PATH.
 

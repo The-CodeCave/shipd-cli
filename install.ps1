@@ -28,7 +28,10 @@ if (-not [IO.Path]::IsPathRooted($InstallDirectory)) {
 }
 $InstallDirectory = [IO.Path]::GetFullPath($InstallDirectory)
 
-$Archive = 'shipd-x86_64-pc-windows-msvc.zip'
+$Target = 'x86_64-pc-windows-msvc'
+$Archive = "shipd-$Target.zip"
+# Empty while Windows builds are released; otherwise the last release that has one.
+$LastBuild = '0.1.41'
 $DownloadBase = if ($Version -eq 'latest') {
     "https://github.com/$Repository/releases/latest/download"
 } else {
@@ -41,7 +44,8 @@ try {
     New-Item -ItemType Directory -Path $TemporaryDirectory | Out-Null
     $ArchivePath = Join-Path $TemporaryDirectory $Archive
     $ChecksumPath = Join-Path $TemporaryDirectory 'SHA256SUMS'
-    Invoke-WebRequest -UseBasicParsing -Uri "$DownloadBase/$Archive" -OutFile $ArchivePath
+    # The checksum list first: it says whether this release has a Windows build
+    # at all, before a missing archive can surface as a bare HTTP 404.
     Invoke-WebRequest -UseBasicParsing -Uri "$DownloadBase/SHA256SUMS" -OutFile $ChecksumPath
 
     $ChecksumPattern = '^([A-Fa-f0-9]{64})\s{1,2}\*?' + [Regex]::Escape($Archive) + '$'
@@ -56,8 +60,15 @@ try {
         }
     }
     if ($null -eq $ExpectedChecksum) {
-        throw "release checksum list does not contain $Archive"
+        $Release = if ($Version -eq 'latest') { 'The latest Shipd CLI release' } else { "Shipd CLI v$Version" }
+        $Message = "$Release has no build for $Target."
+        if ($LastBuild -and $Version -ne $LastBuild) {
+            $Message += " Builds for this platform are paused; the last release with one is v$LastBuild." +
+                " Install it by running this installer again with `$env:SHIPD_VERSION = '$LastBuild'."
+        }
+        throw $Message
     }
+    Invoke-WebRequest -UseBasicParsing -Uri "$DownloadBase/$Archive" -OutFile $ArchivePath
     $ActualChecksum = (Get-FileHash -LiteralPath $ArchivePath -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($ActualChecksum -ne $ExpectedChecksum) {
         throw "checksum verification failed for $Archive"

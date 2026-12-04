@@ -6,7 +6,7 @@ Release availability is visible on the repository's [Releases page](https://gith
 
 ## Install
 
-Homebrew on Apple Silicon, Intel macOS, or Linux:
+Homebrew on Apple Silicon, Intel macOS, or x86-64 Linux:
 
 ```sh
 brew install The-CodeCave/tap/shipd
@@ -16,7 +16,7 @@ Homebrew pours a prebuilt, notarized binary — no Xcode, Command Line Tools, or
 compiler is required. If Homebrew offers to build from source, run
 `brew update` and try again.
 
-Verified installer on Apple Silicon, Intel macOS, x86-64 Linux, or ARM64 Linux:
+Verified installer on Apple Silicon, Intel macOS, or x86-64 Linux:
 
 ```sh
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/The-CodeCave/shipd-cli/releases/latest/download/install.sh | sh && export PATH="${SHIPD_INSTALL_DIR:-$HOME/.local/bin}:$PATH"
@@ -27,6 +27,11 @@ PowerShell on x86-64 Windows:
 ```powershell
 irm 'https://github.com/The-CodeCave/shipd-cli/releases/latest/download/install.ps1' | iex
 ```
+
+**ARM64 Linux and x86-64 Windows builds are paused.** The last release with them is v0.1.41. On
+those platforms the installers stop with that message instead of installing; set
+`SHIPD_VERSION=0.1.41` (PowerShell: `$env:SHIPD_VERSION = '0.1.41'`) before running the installer
+to get that release. Homebrew on ARM64 Linux reports that the formula requires x86-64.
 
 The Unix installer writes to `~/.local/bin` without `sudo`; the command above makes it available in your current terminal immediately. The installer also prints the exact command for connecting the folder if a later terminal cannot find `shipd`. The Windows installer writes to `%LOCALAPPDATA%\Shipd\bin` and adds that directory to both the current PowerShell and user PATH. Set `SHIPD_INSTALL_DIR` to an absolute directory to override the destination. Set `SHIPD_VERSION=0.1.0` to pin a release instead of installing `latest`.
 
