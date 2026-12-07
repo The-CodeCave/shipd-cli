@@ -7,7 +7,7 @@ description: Deploy and operate apps on Shipd through its CLI or MCP. Covers CLI
 
 Shipd is a managed cloud operated by the user's coding agent. Standard
 `compose.yaml` plus `compose.deploy.yaml` describe the app; Shipd builds and runs
-it remotely. The dashboard manages personal and org projects and human actions.
+it. The dashboard manages personal and org projects and human actions.
 Publishing uses a project token bound to the application's folder.
 
 ## Load only the current task
@@ -18,8 +18,8 @@ memory. Retain only project folder, operation ID, state, and next action.
 
 | Immediate need | Read |
 |---|---|
-| Missing CLI, authentication, or wrong folder | [connect](references/connect.md) |
-| Personal/org ownership, roles, invitations, billing, or transfers | [organisations](references/organisations.md) |
+| Missing CLI, login, or wrong folder | [connect](references/connect.md) |
+| Personal/org ownership, roles, invites, billing, transfers | [organisations](references/organisations.md) |
 | First publish, changed source, or interrupted deployment | [deploy](references/deploy.md) |
 | Create or repair Compose and public HTTP exposure | [compose](references/compose.md) |
 | `SHIPD_*` variables | [env](references/platform-env.md) |
@@ -27,21 +27,22 @@ memory. Retain only project folder, operation ID, state, and next action.
 | `action_required`, pending approval, or secret entry | [actions](references/actions.md) |
 | `LEAKED_CREDENTIAL` or a suspected scanner false positive | [safety exceptions](references/safety-exceptions.md) |
 | Health or a failed public check | [diagnose](references/diagnose.md) |
-| App needs persistent data, PostgreSQL or secret bindings | [data and secrets](references/data-and-secrets.md) |
+| Persistent data, PostgreSQL or secret bindings | [data and secrets](references/data-and-secrets.md) |
 | MCP setup or client connection | [MCP](references/mcp.md) |
 | Push or CI deployment | [Git/CI](references/git.md) |
-| Read, upload or delete bucket objects; `aws s3` on a bucket | [objects](references/objects.md) |
+| Read, upload or delete bucket objects; `aws s3` | [objects](references/objects.md) |
+| Static website from a bucket folder | [websites](references/websites.md) |
 | Restore or verify a volume; DB dumps or big imports | [backups](references/backups.md), [verify](references/backup-verify.md) |
 
 ## Shared rules
 
-- Work in the exact authenticated project root. Run ordinary CLI commands with
-  `--non-interactive` for structured output and no prompts. Discover unfamiliar
+- Work in the exact authenticated project root. Run CLI commands with
+  `--non-interactive` (structured output, no prompts). Discover unfamiliar
   syntax with `shipd <command> --help --json`; load only that command's help.
   Installed help and returned schemas take precedence over examples here.
 - Keep the user's Compose intent and existing files. Inspect before asking;
   plan before deploying new source. Existing user authorization carries
-  forward; a skill does not grant additional permissions.
+  forward; this skill grants no extra permissions.
 - Never ask for tokens or secret values in chat, read credential files, or print
   secret environment values. Humans enter credentials in the hidden `shipd auth`
   terminal prompt or secrets on Shipd's returned action page.
