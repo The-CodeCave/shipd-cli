@@ -6,7 +6,10 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$Repository = 'The-CodeCave/shipd-cli'
+$CodeReleasesUrl = 'https://releases.thecodecave.de/dl/the-codecave-gmbh/shipd-cli/releases'
+$GitHubUrl = 'https://github.com/The-CodeCave/shipd-cli/releases'
+# The first release CodeReleases serves; older pinned versions exist only on GitHub.
+$FirstCodeReleasesVersion = [Version]'0.1.46'
 $Version = if ($env:SHIPD_VERSION) { $env:SHIPD_VERSION } else { 'latest' }
 if ($Version.StartsWith('v')) {
     $Version = $Version.Substring(1)
@@ -32,10 +35,21 @@ $Target = 'x86_64-pc-windows-msvc'
 $Archive = "shipd-$Target.zip"
 # Empty while Windows builds are released; otherwise the last release that has one.
 $LastBuild = '0.1.41'
-$DownloadBase = if ($Version -eq 'latest') {
-    "https://github.com/$Repository/releases/latest/download"
+$ReleasesUrl = if ($env:SHIPD_RELEASES_URL) {
+    $env:SHIPD_RELEASES_URL
+} elseif ($Version -ne 'latest' -and [Version]$Version -lt $FirstCodeReleasesVersion) {
+    $GitHubUrl
 } else {
-    "https://github.com/$Repository/releases/download/v$Version"
+    $CodeReleasesUrl
+}
+if (-not $ReleasesUrl.StartsWith('https://')) {
+    throw 'SHIPD_RELEASES_URL must be an https:// URL'
+}
+$ReleasesUrl = $ReleasesUrl.TrimEnd('/')
+$DownloadBase = if ($Version -eq 'latest') {
+    "$ReleasesUrl/latest/download"
+} else {
+    "$ReleasesUrl/download/v$Version"
 }
 $TemporaryDirectory = Join-Path ([IO.Path]::GetTempPath()) ("shipd-install-" + [Guid]::NewGuid())
 $StagedBinary = $null

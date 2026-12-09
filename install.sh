@@ -3,7 +3,10 @@ set -eu
 
 umask 077
 
-repository='The-CodeCave/shipd-cli'
+codereleases_url='https://releases.thecodecave.de/dl/the-codecave-gmbh/shipd-cli/releases'
+github_url='https://github.com/The-CodeCave/shipd-cli/releases'
+# The first release CodeReleases serves; older pinned versions exist only on GitHub.
+first_codereleases_version=0.1.46
 version=${SHIPD_VERSION:-latest}
 case "$version" in
   v*) version=${version#v} ;;
@@ -42,11 +45,32 @@ case "$target" in
   *) last_build= ;;
 esac
 
+# 0 when X.Y.Z $1 is older than X.Y.Z $2.
+version_older() {
+  awk -v a="$1" -v b="$2" 'BEGIN {
+    split(a, x, "."); split(b, y, ".")
+    for (i = 1; i <= 3; i++) if (x[i] + 0 != y[i] + 0) exit !(x[i] + 0 < y[i] + 0)
+    exit 1
+  }'
+}
+releases_url=${SHIPD_RELEASES_URL:-}
+if [ -z "$releases_url" ]; then
+  if [ "$version" != latest ] && version_older "$version" "$first_codereleases_version"; then
+    releases_url=$github_url
+  else
+    releases_url=$codereleases_url
+  fi
+fi
+case "$releases_url" in
+  https://*) releases_url=${releases_url%/} ;;
+  *) echo 'SHIPD_RELEASES_URL must be an https:// URL' >&2; exit 64 ;;
+esac
+
 archive="shipd-$target.tar.gz"
 if [ "$version" = latest ]; then
-  download_base="https://github.com/$repository/releases/latest/download"
+  download_base="$releases_url/latest/download"
 else
-  download_base="https://github.com/$repository/releases/download/v$version"
+  download_base="$releases_url/download/v$version"
 fi
 
 temporary_directory=$(mktemp -d "${TMPDIR:-/tmp}/shipd-install.XXXXXX")
@@ -55,7 +79,7 @@ trap 'rm -rf -- "$temporary_directory"' EXIT HUP INT TERM
 download() {
   shipd_download_destination=$1
   shipd_download_url=$2
-  curl --proto '=https' --tlsv1.2 --fail --location --silent --show-error \
+  curl --proto '=https' --proto-redir '=https' --tlsv1.2 --fail --location --silent --show-error \
     --output "$shipd_download_destination" "$shipd_download_url"
 }
 

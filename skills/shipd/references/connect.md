@@ -19,13 +19,13 @@ x86-64 Linux. It installs to `~/.local/bin` without `sudo`; export PATH
 in the calling shell so the next command can find it:
 
 ```sh
-curl --proto '=https' --tlsv1.2 -LsSf https://github.com/The-CodeCave/shipd-cli/releases/latest/download/install.sh | sh && export PATH="${SHIPD_INSTALL_DIR:-$HOME/.local/bin}:$PATH"
+curl --proto '=https' --tlsv1.2 -LsSf https://releases.thecodecave.de/dl/the-codecave-gmbh/shipd-cli/install.sh | sh && export PATH="${SHIPD_INSTALL_DIR:-$HOME/.local/bin}:$PATH"
 ```
 
 On x86-64 Windows in PowerShell:
 
 ```powershell
-irm 'https://github.com/The-CodeCave/shipd-cli/releases/latest/download/install.ps1' | iex
+irm 'https://releases.thecodecave.de/dl/the-codecave-gmbh/shipd-cli/releases/latest/download/install.ps1' | iex
 ```
 
 The Windows installer adds `%LOCALAPPDATA%\Shipd\bin` to the current and user
@@ -40,9 +40,10 @@ If a later tool shell has a stale PATH, use the installed executable's full path
 or repeat the PATH setup there. Do not reinstall just to fix PATH.
 
 For a missing command in an older CLI, use `brew upgrade The-CodeCave/tap/shipd`
-for a Homebrew install or rerun its original installer. See the official
-[distribution instructions](https://github.com/The-CodeCave/shipd-cli#install)
-for release/platform details; do not guess an npm, pip, or Cargo package.
+for a Homebrew install or rerun its original installer. Releases, checksums and
+signatures are on [CodeReleases](https://releases.thecodecave.de/the-codecave-gmbh/shipd-cli);
+do not guess an npm, pip, or Cargo package. To install or update this skill:
+`npx skills add https://releases.thecodecave.de/the-codecave-gmbh/shipd-cli --skill shipd`.
 
 ## Connect the intended identity
 

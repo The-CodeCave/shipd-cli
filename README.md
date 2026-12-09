@@ -1,8 +1,11 @@
 # Shipd CLI
 
-This repository distributes the official prebuilt `shipd` command-line client. The build source remains in Shipd's private source-of-truth repository; every release records its source revision and SHA-256 checksums in `release.json` and `SHA256SUMS`.
-
-Release availability is visible on the repository's [Releases page](https://github.com/The-CodeCave/shipd-cli/releases). If no published release exists yet, the commands below are staged and become active with the first `vX.Y.Z` release.
+The official prebuilt `shipd` command-line client. Releases are published on
+[CodeReleases](https://releases.thecodecave.de/the-codecave-gmbh/shipd-cli), the primary download
+source; this repository's [Releases page](https://github.com/The-CodeCave/shipd-cli/releases) carries
+the same files for now and every release before v0.1.46. The build source remains in Shipd's private
+source-of-truth repository; every release records its source revision and SHA-256 checksums in
+`release.json` and `SHA256SUMS`.
 
 ## Install
 
@@ -19,13 +22,13 @@ compiler is required. If Homebrew offers to build from source, run
 Verified installer on Apple Silicon, Intel macOS, or x86-64 Linux:
 
 ```sh
-curl --proto '=https' --tlsv1.2 -LsSf https://github.com/The-CodeCave/shipd-cli/releases/latest/download/install.sh | sh && export PATH="${SHIPD_INSTALL_DIR:-$HOME/.local/bin}:$PATH"
+curl --proto '=https' --tlsv1.2 -LsSf https://releases.thecodecave.de/dl/the-codecave-gmbh/shipd-cli/install.sh | sh && export PATH="${SHIPD_INSTALL_DIR:-$HOME/.local/bin}:$PATH"
 ```
 
 PowerShell on x86-64 Windows:
 
 ```powershell
-irm 'https://github.com/The-CodeCave/shipd-cli/releases/latest/download/install.ps1' | iex
+irm 'https://releases.thecodecave.de/dl/the-codecave-gmbh/shipd-cli/releases/latest/download/install.ps1' | iex
 ```
 
 **ARM64 Linux and x86-64 Windows builds are paused.** The last release with them is v0.1.41. On
@@ -33,7 +36,7 @@ those platforms the installers stop with that message instead of installing; set
 `SHIPD_VERSION=0.1.41` (PowerShell: `$env:SHIPD_VERSION = '0.1.41'`) before running the installer
 to get that release. Homebrew on ARM64 Linux reports that the formula requires x86-64.
 
-The Unix installer writes to `~/.local/bin` without `sudo`; the command above makes it available in your current terminal immediately. The installer also prints the exact command for connecting the folder if a later terminal cannot find `shipd`. The Windows installer writes to `%LOCALAPPDATA%\Shipd\bin` and adds that directory to both the current PowerShell and user PATH. Set `SHIPD_INSTALL_DIR` to an absolute directory to override the destination. Set `SHIPD_VERSION=0.1.0` to pin a release instead of installing `latest`.
+The Unix installer writes to `~/.local/bin` without `sudo`; the command above makes it available in your current terminal immediately. The installer also prints the exact command for connecting the folder if a later terminal cannot find `shipd`. The Windows installer writes to `%LOCALAPPDATA%\Shipd\bin` and adds that directory to both the current PowerShell and user PATH. Set `SHIPD_INSTALL_DIR` to an absolute directory to override the destination. Set `SHIPD_VERSION=0.1.46` to pin a release instead of installing `latest`; releases before v0.1.46 are fetched from GitHub automatically. `SHIPD_RELEASES_URL` (an `https://` base with `latest/download/` and `download/vX.Y.Z/` below it) selects another source, e.g. `https://github.com/The-CodeCave/shipd-cli/releases`.
 
 Confirm the installed artifact:
 
@@ -65,11 +68,12 @@ Deployment output includes the public checks for DNS, TLS, HTTP responses, redir
 
 ## Give your agent the Shipd skill
 
-The optional [Shipd skill](https://github.com/The-CodeCave/shipd-cli/tree/main/skills/shipd) teaches your agent CLI installation,
-project and organisation access, publishing, and recovery. Install it from your application's root folder:
+The optional Shipd skill teaches your agent CLI installation, project and organisation access,
+publishing, and recovery. Every release carries it as `shipd.skill.zip`. Install it from your
+application's root folder:
 
 ```sh
-npx skills add The-CodeCave/shipd-cli --skill shipd
+npx skills add https://releases.thecodecave.de/the-codecave-gmbh/shipd-cli --skill shipd
 ```
 
 Choose your agent in the installer's prompts. This uses the
@@ -171,6 +175,6 @@ checksum before executing anything.
 
 Installers verify the selected archive against the release's `SHA256SUMS` before replacing an existing binary. Linux archives are statically linked musl binaries. Windows is built and smoke-tested as a first-class release target, but receives less field coverage than Apple Silicon and Linux today.
 
-macOS binaries from v0.1.1 onward are Developer ID signed with hardened runtime and accepted by Apple’s notarization service before publication. Version v0.1.0 remains unsigned. The standalone executable cannot carry a stapled notarization ticket, so Gatekeeper may need network access to retrieve Apple’s ticket on first use. Linux and Windows do not yet have independent artifact signatures; SHA-256 checksums verify download integrity.
+macOS binaries from v0.1.1 onward are Developer ID signed with hardened runtime and accepted by Apple’s notarization service before publication. Version v0.1.0 remains unsigned. The standalone executable cannot carry a stapled notarization ticket, so Gatekeeper may need network access to retrieve Apple’s ticket on first use. From v0.1.46 CodeReleases signs and notarizes the macOS binaries and signs every release file and its `SHA256SUMS` (`SHA256SUMS.sig`, `<file>.sig`) with The CodeCave's key, published at `https://releases.thecodecave.de/dl/the-codecave-gmbh/keys/current.pub`; `crel verify <file>` checks them. Windows builds do not yet carry Authenticode signatures.
 
 See [SECURITY.md](SECURITY.md) for private vulnerability reporting and [LICENSE](LICENSE) for the binary distribution terms.
