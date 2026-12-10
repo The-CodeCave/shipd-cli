@@ -1,11 +1,12 @@
 # Shipd CLI
 
 The official prebuilt `shipd` command-line client. Releases are published on
-[CodeReleases](https://releases.thecodecave.de/the-codecave-gmbh/shipd-cli), the primary download
-source; this repository's [Releases page](https://github.com/The-CodeCave/shipd-cli/releases) carries
-the same files for now and every release before v0.1.46. The build source remains in Shipd's private
-source-of-truth repository; every release records its source revision and SHA-256 checksums in
-`release.json` and `SHA256SUMS`.
+[CodeReleases](https://releases.thecodecave.de/the-codecave-gmbh/shipd-cli), the download source for
+the installers, Homebrew and the GitHub Action. v0.1.41–v0.1.45 are there too, in the `archive`
+channel: CodeReleases re-signed and notarized their macOS archives on import, so those checksums differ
+from the copies on GitHub. The build source remains in Shipd's private source-of-truth repository;
+every release records its source revision and SHA-256 checksums in `shipd-release.json` and
+`SHA256SUMS`.
 
 ## Install
 
@@ -36,7 +37,7 @@ those platforms the installers stop with that message instead of installing; set
 `SHIPD_VERSION=0.1.41` (PowerShell: `$env:SHIPD_VERSION = '0.1.41'`) before running the installer
 to get that release. Homebrew on ARM64 Linux reports that the formula requires x86-64.
 
-The Unix installer writes to `~/.local/bin` without `sudo`; the command above makes it available in your current terminal immediately. The installer also prints the exact command for connecting the folder if a later terminal cannot find `shipd`. The Windows installer writes to `%LOCALAPPDATA%\Shipd\bin` and adds that directory to both the current PowerShell and user PATH. Set `SHIPD_INSTALL_DIR` to an absolute directory to override the destination. Set `SHIPD_VERSION=0.1.46` to pin a release instead of installing `latest`; releases before v0.1.46 are fetched from GitHub automatically. `SHIPD_RELEASES_URL` (an `https://` base with `latest/download/` and `download/vX.Y.Z/` below it) selects another source, e.g. `https://github.com/The-CodeCave/shipd-cli/releases`.
+The Unix installer writes to `~/.local/bin` without `sudo`; the command above makes it available in your current terminal immediately. The installer also prints the exact command for connecting the folder if a later terminal cannot find `shipd`. The Windows installer writes to `%LOCALAPPDATA%\Shipd\bin` and adds that directory to both the current PowerShell and user PATH. Set `SHIPD_INSTALL_DIR` to an absolute directory to override the destination. Set `SHIPD_VERSION=0.1.46` to pin a release (v0.1.41 or later) instead of installing `latest`. `SHIPD_RELEASES_URL` (an `https://` base with `latest/download/` and `download/vX.Y.Z/` below it) selects another source, e.g. `https://github.com/The-CodeCave/shipd-cli/releases`.
 
 Confirm the installed artifact:
 
@@ -177,4 +178,4 @@ Installers verify the selected archive against the release's `SHA256SUMS` before
 
 macOS binaries from v0.1.1 onward are Developer ID signed with hardened runtime and accepted by Apple’s notarization service before publication. Version v0.1.0 remains unsigned. The standalone executable cannot carry a stapled notarization ticket, so Gatekeeper may need network access to retrieve Apple’s ticket on first use. From v0.1.46 CodeReleases signs and notarizes the macOS binaries and signs every release file and its `SHA256SUMS` (`SHA256SUMS.sig`, `<file>.sig`) with The CodeCave's key, published at `https://releases.thecodecave.de/dl/the-codecave-gmbh/keys/current.pub`; `crel verify <file>` checks them. Windows builds do not yet carry Authenticode signatures.
 
-See [SECURITY.md](SECURITY.md) for private vulnerability reporting and [LICENSE](LICENSE) for the binary distribution terms.
+Report suspected vulnerabilities privately to security@thecodecave.de ([SECURITY.md](SECURITY.md)) and [LICENSE](LICENSE) for the binary distribution terms.

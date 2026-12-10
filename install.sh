@@ -3,10 +3,8 @@ set -eu
 
 umask 077
 
+# Every release from v0.1.41 on; older ones and the GitHub copies via SHIPD_RELEASES_URL.
 codereleases_url='https://releases.thecodecave.de/dl/the-codecave-gmbh/shipd-cli/releases'
-github_url='https://github.com/The-CodeCave/shipd-cli/releases'
-# The first release CodeReleases serves; older pinned versions exist only on GitHub.
-first_codereleases_version=0.1.46
 version=${SHIPD_VERSION:-latest}
 case "$version" in
   v*) version=${version#v} ;;
@@ -45,22 +43,7 @@ case "$target" in
   *) last_build= ;;
 esac
 
-# 0 when X.Y.Z $1 is older than X.Y.Z $2.
-version_older() {
-  awk -v a="$1" -v b="$2" 'BEGIN {
-    split(a, x, "."); split(b, y, ".")
-    for (i = 1; i <= 3; i++) if (x[i] + 0 != y[i] + 0) exit !(x[i] + 0 < y[i] + 0)
-    exit 1
-  }'
-}
-releases_url=${SHIPD_RELEASES_URL:-}
-if [ -z "$releases_url" ]; then
-  if [ "$version" != latest ] && version_older "$version" "$first_codereleases_version"; then
-    releases_url=$github_url
-  else
-    releases_url=$codereleases_url
-  fi
-fi
+releases_url=${SHIPD_RELEASES_URL:-$codereleases_url}
 case "$releases_url" in
   https://*) releases_url=${releases_url%/} ;;
   *) echo 'SHIPD_RELEASES_URL must be an https:// URL' >&2; exit 64 ;;
