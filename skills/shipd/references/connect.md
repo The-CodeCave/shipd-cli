@@ -43,7 +43,7 @@ For a missing command in an older CLI, use `brew upgrade The-CodeCave/tap/shipd`
 for a Homebrew install or rerun its original installer. Releases, checksums and
 signatures are on [CodeReleases](https://releases.thecodecave.de/the-codecave-gmbh/shipd-cli);
 do not guess an npm, pip, or Cargo package. To install or update this skill:
-`npx skills add https://releases.thecodecave.de/the-codecave-gmbh/shipd-cli --skill shipd`.
+`npx skills add https://releases.thecodecave.de/the-codecave-gmbh/shipd-skill --skill shipd`.
 
 ## Connect the intended identity
 

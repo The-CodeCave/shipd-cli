@@ -70,12 +70,15 @@ Deployment output includes the public checks for DNS, TLS, HTTP responses, redir
 ## Give your agent the Shipd skill
 
 The optional Shipd skill teaches your agent CLI installation, project and organisation access,
-publishing, and recovery. Every release carries it as `shipd.skill.zip`. Install it from your
+publishing, and recovery. It is published on CodeReleases as its own component,
+[`shipd-skill`](https://releases.thecodecave.de/the-codecave-gmbh/shipd-skill), with the same version as every CLI release. Install it from your
 application's root folder:
 
 ```sh
-npx skills add https://releases.thecodecave.de/the-codecave-gmbh/shipd-cli --skill shipd
+npx skills add https://releases.thecodecave.de/the-codecave-gmbh/shipd-skill --skill shipd
 ```
+
+The older address `https://releases.thecodecave.de/the-codecave-gmbh/shipd-cli` installs the same skill.
 
 Choose your agent in the installer's prompts. This uses the
 [open Agent Skills installer](https://github.com/vercel-labs/skills) and requires
