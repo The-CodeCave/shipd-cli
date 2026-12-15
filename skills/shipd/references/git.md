@@ -40,7 +40,7 @@ from a roadmap.
 review, an approval) it waits: `shipd deploys show <intent-id>` reports
 `awaiting_human` and lists every request with its state, and the `shipd/deploy`
 check run on the commit lists them too and links the dashboard page of the
-first open request. The project owner acts there; you cannot, and `shipd confirmations` and `shipd operations resume`
+first open request. Anyone with access to the project and the permission the request needs (an owner or admin for protected production) acts there; you cannot, and `shipd confirmations` and `shipd operations resume`
 do not apply to a pushed deploy. Tell the user what is open and where. Once
 every request is done the same deploy continues by itself and reuses its built
 images; do not push again to "retry" it. Requests stay open as long as the deploy
